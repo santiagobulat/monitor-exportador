@@ -19,16 +19,30 @@ def get(year,codes):
 def main():
     folder=ROOT/"data"/"comex";folder.mkdir(parents=True,exist_ok=True)
     year=datetime.date.today().year
-    # Primera ejecución: dos años recientes; histórico a partir de una ejecución validada.
-    for y in [year-1,year]:
-        rows=[]
-        codes=list(CODES)
-        for i in range(0,len(codes),4):
-            rows.extend(get(y,codes[i:i+4]));time.sleep(2)
-        if not rows: raise ValueError(f"Sin registros para {y}; se conserva la versión previa")
-        if not any(isinstance(r,dict) and "weight" in r and "product" in r for r in rows): raise ValueError("Campos esperados ausentes")
+    records=[]
+    for y in range(2014,year+1):
         path=folder/f"{y}.json"
+        if y<year-1 and path.exists():
+            rows=json.loads(path.read_text(encoding="utf-8"))
+        else:
+            rows=[]
+            for code in CODES:
+                rows.extend(get(y,[code]))
+                time.sleep(0.5)
+        if not rows: raise ValueError(f"Sin registros para {y}")
+        seen=set()
+        for r in rows:
+            code=r["product"]["id"]
+            month=r["month"]
+            if code not in CODES or not isinstance(month,int) or not 1<=month<=12 or (code,month) in seen:
+                raise ValueError(f"Registro inesperado {y} {code} {month}")
+            seen.add((code,month))
+            record={"year":y,"month":month,"code":code}
+            for field in ("weight","amount"):
+                v=r.get(field)
+                record[field]=v if isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v) and v>=0 else None
+            records.append(record)
         path.write_text(json.dumps(rows,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
-        print(y,len(rows))
-    (folder/"metadata.json").write_text(json.dumps({"source":BASE,"retrieved_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"products":CODES,"status":"Datos crudos, pendientes de validación de totales, secreto estadístico y nomenclador"},ensure_ascii=False,indent=2),encoding="utf-8")
+        print(y,len(rows),flush=True)
+    (ROOT/"data"/"comex-monitor.json").write_text(json.dumps({"source":BASE,"retrieved_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"products":CODES,"records":records},ensure_ascii=False,separators=(",",":")),encoding="utf-8")
 if __name__=="__main__":main()

@@ -1,0 +1,221 @@
+{
+  "Pesquero": {
+    "Merluza congelada (excl. filetes)": [
+      "030366"
+    ],
+    "Filetes congelados de merluza": [
+      "030474"
+    ],
+    "Langostinos y camarones congelados": [
+      "030616",
+      "030617"
+    ],
+    "Calamar y pota": [
+      "030749",
+      "030743"
+    ]
+  },
+  "Yerbatero": {
+    "Yerba mate": [
+      "090300"
+    ]
+  },
+  "Hortícola": {
+    "Ajo fresco": [
+      "070320"
+    ],
+    "Cebollas y chalotes frescos": [
+      "070310"
+    ],
+    "Papas frescas": [
+      "070190"
+    ],
+    "Papas preparadas congeladas": [
+      "200410"
+    ]
+  },
+  "Frutas de carozo": {
+    "Duraznos y nectarinas frescos": [
+      "080930"
+    ],
+    "Ciruelas frescas": [
+      "080940"
+    ],
+    "Damascos frescos": [
+      "080910"
+    ],
+    "Ciruelas secas": [
+      "081320"
+    ]
+  },
+  "Frutas tropicales": {
+    "Bananas y plátanos": [
+      "080300",
+      "080310",
+      "080390"
+    ],
+    "Mangos, guayabas y mangostanes": [
+      "080450"
+    ],
+    "Paltas": [
+      "080440"
+    ]
+  },
+  "Mostos": {
+    "Jugo de uva (incl. mosto)": [
+      "200961",
+      "200969"
+    ]
+  },
+  "Ovino": {
+    "Carne ovina": [
+      "020410",
+      "020421",
+      "020422",
+      "020423",
+      "020430",
+      "020441",
+      "020442",
+      "020443"
+    ]
+  },
+  "Caprino": {
+    "Carne caprina": [
+      "020450"
+    ]
+  },
+  "Especias": {
+    "Comino": [
+      "090930",
+      "090931",
+      "090932"
+    ],
+    "Pimientos secos o triturados": [
+      "090420",
+      "090421",
+      "090422"
+    ]
+  },
+  "Semillas especiales": {
+    "Sésamo": [
+      "120740"
+    ]
+  },
+  "Legumbres adicionales": {
+    "Garbanzos": [
+      "071320"
+    ],
+    "Lentejas": [
+      "071340"
+    ],
+    "Arvejas secas": [
+      "071310"
+    ]
+  },
+  "Frutos secos adicionales": {
+    "Almendras": [
+      "080211",
+      "080212"
+    ],
+    "Pistachos": [
+      "080250",
+      "080251",
+      "080252"
+    ]
+  },
+  "Lácteo": {
+    "Leche en polvo": [
+      "040210",
+      "040221",
+      "040229"
+    ],
+    "Quesos": [
+      "040610",
+      "040620",
+      "040630",
+      "040640",
+      "040690"
+    ]
+  },
+  "Bovino": {
+    "Carne bovina fresca o refrigerada": [
+      "020110",
+      "020120",
+      "020130"
+    ],
+    "Carne bovina congelada": [
+      "020210",
+      "020220",
+      "020230"
+    ]
+  },
+  "Porcino": {
+    "Carne porcina": [
+      "020311",
+      "020312",
+      "020319",
+      "020321",
+      "020322",
+      "020329"
+    ]
+  },
+  "Vitivinícola adicional": {
+    "Vino espumoso": [
+      "220410"
+    ],
+    "Vino a granel y otros envases": [
+      "220429",
+      "220422"
+    ]
+  },
+  "Arrocero adicional": {
+    "Arroz con cáscara": [
+      "100610"
+    ],
+    "Arroz descascarillado": [
+      "100620"
+    ],
+    "Arroz partido": [
+      "100640"
+    ]
+  },
+  "Avícola adicional": {
+    "Pollo entero congelado": [
+      "020712"
+    ],
+    "Huevos de gallina frescos": [
+      "040721"
+    ],
+    "Yemas y demás huevos sin cáscara": [
+      "040811",
+      "040819",
+      "040891",
+      "040899"
+    ]
+  },
+  "Forestal adicional": {
+    "Madera aserrada de coníferas": [
+      "440710",
+      "440711",
+      "440712",
+      "440719"
+    ],
+    "Carbón vegetal": [
+      "440200",
+      "440210",
+      "440220",
+      "440290"
+    ]
+  },
+  "Azucarero adicional": {
+    "Melaza": [
+      "170310",
+      "170390"
+    ]
+  },
+  "Olivícola adicional": {
+    "Aceites de oliva no vírgenes (incl. mezclas)": [
+      "150990"
+    ]
+  }
+}

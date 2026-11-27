@@ -4,7 +4,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 BASE="https://comexbe.indec.gob.ar/public-api/search/"
 CODES={"04090000":"Miel","22042100":"Vino fraccionado","12024200":"Maní en grano","20081100":"Maní preparado","08083000":"Peras","08081000":"Manzanas","20093900":"Jugo de limón","33011300":"Aceite esencial de limón","10064000":"Arroz partido","10063021":"Arroz no parbolizado","07133319":"Porotos NCM 07133319","07133329":"Porotos NCM 07133329","52010020":"Algodón","51052910":"Lana peinada","09024000":"Té negro","08051000":"Naranjas","20057000":"Aceitunas","08023100":"Nueces con cáscara","08092900":"Cerezas","08104000":"Arándanos","24012030":"Tabaco Virginia","24012040":"Tabaco Burley","17011400":"Azúcar 17011400","17019900":"Azúcar 17019900"}
 def get(year,codes):
-    query=urllib.parse.urlencode(dict(commerceType="export",year=year,period="month",countryQuery="allCountries",products=json.dumps(codes,separators=(",",":")),countries="[]"))
+    query=urllib.parse.urlencode(dict(commerceType="export",year=year,period="month",countryQuery="totalImported",products=json.dumps(codes,separators=(",",":")),countries="[]"))
     req=urllib.request.Request(BASE+"?"+query,headers={"Accept":"application/json","User-Agent":"MonitorExportador/1.0"})
     for attempt in range(3):
         try:

@@ -7,6 +7,12 @@ CODES={"04090000":"Miel","22042100":"Vino fraccionado","12024200":"Maní en gran
 CODES.update({"08055000":"Limón (NCM histórico)","20088000":"Frutillas preparadas","44091000":"Madera 44091000","44111490":"Tableros de fibra 44111490","48025610":"Papel 48025610","48115923":"Papel y cartón 48115923"})
 # Candidatos de familias del anexo. Se publican por separado; no sumar sin validar vigencia y cobertura.
 CODES.update({"15091000":"Aceite de oliva virgen (NCM histórico)","15092000":"Aceite de oliva virgen extra","15093000":"Aceite de oliva virgen","15094000":"Otros aceites de oliva vírgenes","47032100":"Pasta celulósica de coníferas (NCM histórico)","47032110":"Pasta celulósica de coníferas 47032110","47032190":"Pasta celulósica de coníferas 47032190","08052000":"Mandarinas e híbridos (NCM histórico)","08052100":"Mandarinas","08052200":"Clementinas","08052900":"Otros híbridos de mandarinas","02071400":"Pollo trozos y despojos congelados (NCM histórico)","02071411":"Pollo congelado: pechugas con hueso","02071412":"Pollo congelado: patas con muslo","02071413":"Pollo congelado: alas","02071419":"Pollo congelado: otros trozos con hueso","02071421":"Pollo congelado: pechugas, patas y muslos en una pieza","02071422":"Pollo congelado: pechugas deshuesadas","02071423":"Pollo congelado: patas con muslo deshuesadas","02071424":"Pollo congelado: carne separada mecánicamente","02071429":"Pollo congelado: otros trozos deshuesados","02071431":"Pollo congelado: hígados","02071439":"Pollo congelado: otros despojos"})
+# Ampliación a seis dígitos HS: consultar por separado de los NCM de ocho dígitos.
+EXPANDED=json.loads((ROOT/"data"/"expanded-groups.json").read_text(encoding="utf-8"))
+for products in EXPANDED.values():
+    for name,codes in products.items():
+        for code in codes:
+            CODES.setdefault(code,name+" (HS "+code+")")
 def get(year,codes):
     query=urllib.parse.urlencode(dict(commerceType="export",year=year,period="month",countryQuery="totalImported",products=json.dumps(codes,separators=(",",":")),countries="[]"))
     req=urllib.request.Request(BASE+"?"+query,headers={"Accept":"application/json","User-Agent":"MonitorExportador/1.0"})
@@ -35,8 +41,35 @@ def main():
             queried=set()
         for code in CODES:
             if code not in queried:
-                rows.extend(get(y,[code]))
-                queried.add(code)
+                try:
+                    result=get(y,[code])
+                    if len(code)==6:
+                        # La API puede devolver el agregado solicitado o sus posiciones hijas.
+                        # Si hay mezcla de niveles, se prefiere el agregado por mes.
+                        by_month={}
+                        for r in result:
+                            pid=r["product"]["id"]
+                            if not pid.startswith(code): raise ValueError("Respuesta fuera de la partida")
+                            by_month.setdefault(r["month"],[]).append(r)
+                        result=[]
+                        for month,items in by_month.items():
+                            exact=[r for r in items if r["product"]["id"]==code]
+                            if exact:
+                                if len(exact)!=1: raise ValueError("Agregado duplicado")
+                                result.append(exact[0])
+                            else:
+                                ids=[r["product"]["id"] for r in items]
+                                if len(ids)!=len(set(ids)) or any(len(i)!=8 for i in ids): raise ValueError("Nivel de detalle ambiguo")
+                                row={"product":{"id":code},"month":month}
+                                for field in ("amount","weight"):
+                                    vals=[r.get(field) for r in items]
+                                    row[field]=sum(vals) if all(isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v) and v>=0 for v in vals) else None
+                                result.append(row)
+                    rows.extend(result)
+                    queried.add(code)
+                except Exception as exc:
+                    if len(code)!=6: raise
+                    print(f"Consulta ampliada pendiente: {y} {code}: {exc}",flush=True)
                 time.sleep(0.5)
         cache.write_text(json.dumps(sorted(queried)),encoding="utf-8")
         if not rows: raise ValueError(f"Sin registros para {y}")

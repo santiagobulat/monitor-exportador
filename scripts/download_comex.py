@@ -3,6 +3,8 @@ import json, time, urllib.request, urllib.parse, pathlib, datetime, math
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 BASE="https://comexbe.indec.gob.ar/public-api/search/"
 CODES={"04090000":"Miel","22042100":"Vino fraccionado","12024200":"Maní en grano","20081100":"Maní preparado","08083000":"Peras","08081000":"Manzanas","20093900":"Jugo de limón","33011300":"Aceite esencial de limón","10064000":"Arroz partido","10063021":"Arroz no parbolizado","07133319":"Porotos NCM 07133319","07133329":"Porotos NCM 07133329","52010020":"Algodón","51052910":"Lana peinada","09024000":"Té negro","08051000":"Naranjas","20057000":"Aceitunas","08023100":"Nueces con cáscara","08092900":"Cerezas","08104000":"Arándanos","24012030":"Tabaco Virginia","24012040":"Tabaco Burley","17011400":"Azúcar 17011400","17019900":"Azúcar 17019900"}
+# Posiciones adicionales literales del anexo; familias pendientes de armonizar.
+CODES.update({"08055000":"Limón (NCM histórico)","20088000":"Frutillas preparadas","44091000":"Madera 44091000","44111490":"Tableros de fibra 44111490","48025610":"Papel 48025610","48115923":"Papel y cartón 48115923"})
 def get(year,codes):
     query=urllib.parse.urlencode(dict(commerceType="export",year=year,period="month",countryQuery="totalImported",products=json.dumps(codes,separators=(",",":")),countries="[]"))
     req=urllib.request.Request(BASE+"?"+query,headers={"Accept":"application/json","User-Agent":"MonitorExportador/1.0"})
@@ -22,13 +24,19 @@ def main():
     records=[]
     for y in range(2014,year+1):
         path=folder/f"{y}.json"
+        cache=folder/f"{y}-queried.json"
         if y<year-1 and path.exists():
             rows=json.loads(path.read_text(encoding="utf-8"))
+            queried=set(json.loads(cache.read_text(encoding="utf-8"))) if cache.exists() else {r["product"]["id"] for r in rows}
         else:
             rows=[]
-            for code in CODES:
+            queried=set()
+        for code in CODES:
+            if code not in queried:
                 rows.extend(get(y,[code]))
+                queried.add(code)
                 time.sleep(0.5)
+        cache.write_text(json.dumps(sorted(queried)),encoding="utf-8")
         if not rows: raise ValueError(f"Sin registros para {y}")
         seen=set()
         for r in rows:

@@ -1,0 +1,14 @@
+name: Prueba COMEX INDEC
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar miel 2026
+        run: |
+          curl --fail --show-error --silent --max-time 60 --retry 2 --get 'https://comexbe.indec.gob.ar/public-api/search/' --data-urlencode 'commerceType=export' --data-urlencode 'year=2026' --data-urlencode 'period=month' --data-urlencode 'countryQuery=totalImported' --data-urlencode 'products=["04090000"]' --data-urlencode 'countries=[]' -o response.json
+          python -m json.tool response.json
